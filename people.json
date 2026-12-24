@@ -1,0 +1,16 @@
+{
+  "site": "https://voltzz9.github.io/christmas-cards/",
+  "defaults": {
+    "lang": "en-ZA",
+    "greeting": "Merry Christmas",
+    "forLabel": "A Christmas card for",
+    "captions": ["This year I picked up some heavy things…", "…flew over home…", "…waved at you from up here…", "…and asked Santa to bring you this."],
+    "message": "I can lift heavy things and fly to high places, but it’s you who keeps me strong and always brings me home.",
+    "signoff": "With all my love,",
+    "from": "your pilot & powerlifter",
+    "preview": "I made you something. Tap to open it."
+  },
+  "people": [
+    { "slug": "oupa", "name": "Oupa" }
+  ]
+}
