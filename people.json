@@ -4,13 +4,48 @@
     "lang": "en-ZA",
     "greeting": "Merry Christmas",
     "forLabel": "A Christmas card for",
-    "captions": ["This year I picked up some heavy things…", "…flew over home…", "…waved at you from up here…", "…and asked Santa to bring you this."],
+    "captions": [
+      "This year I picked up some heavy things…",
+      "…flew over home…",
+      "…waved at you from up here…",
+      "…and asked Santa to bring you this."
+    ],
     "message": "I can lift heavy things and fly to high places, but it’s you who keeps me strong and always brings me home.",
     "signoff": "With all my love,",
     "from": "your pilot & powerlifter",
     "preview": "I made you something. Tap to open it."
   },
   "people": [
-    { "slug": "oupa", "name": "Oupa" }
+    {
+      "slug": "oupa",
+      "name": "Oupa"
+    },
+    {
+      "slug": "mom",
+      "name": "Mom"
+    },
+    {
+      "slug": "dad",
+      "name": "Dad"
+    },
+    {
+      "slug": "granny",
+      "name": "Granny"
+    },
+    {
+      "slug": "auntie-fran",
+      "name": "Auntie Fran",
+      "message": "I can lift heavy things and fly to high places, but it’s people like you who keep me strong and always bring me home."
+    },
+    {
+      "slug": "oom-walle",
+      "name": "Oom Walle",
+      "message": "I can lift heavy things and fly to high places, but it’s people like you who keep me strong and always bring me home."
+    },
+    {
+      "slug": "conrad",
+      "name": "Conrad",
+      "message": "I can lift heavy things and fly to high places, but it’s people like you who keep me strong and always bring me home."
+    }
   ]
 }
