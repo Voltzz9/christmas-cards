@@ -1,9 +1,9 @@
 import * as THREE from 'three';
 import { Kit, V, clamp, lerp, rng, flat, flat2, glow } from './kit.js';
 
-export async function loadWorld(base) {
+export async function loadWorld(base, name = 'world') {
   const [meta, bin, map, coast] = await Promise.all([
-    fetch(base + 'world.json').then(r => r.json()), fetch(base + 'world.bin').then(r => r.arrayBuffer()),
+    fetch(base + name + '.json').then(r => r.json()), fetch(base + name + '.bin').then(r => r.arrayBuffer()),
     new THREE.TextureLoader().loadAsync(base + 'town.webp'), new THREE.TextureLoader().loadAsync(base + 'coast.png')]);
   const S = {}; for (const [n, o, l, t] of meta.secs) S[n] = t === 'i16' ? new Int16Array(bin, o, l) : new Uint8Array(bin, o, l);
   map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 8;
@@ -60,22 +60,23 @@ export function buildWorld(data) {
     c=mix(c,fogC,smoothstep(fogN,fogF,D));gl_FragColor=vec4(c,1.);
     #include <colorspace_fragment>
     }` })); sea.position.y = 0; G.add(sea);
-  // ---- home
-  const home = new THREE.Group(); home.position.set(...meta.home); home.rotation.y = -.25; home.scale.setScalar(1.1); G.add(home);
+  // ---- home (family cards), or just the big tree and some umbrellas on the beach
+  const own = !!meta.home, home = new THREE.Group(); home.position.set(...(meta.home || meta.focus)); home.rotation.y = -.25; home.scale.setScalar(1.1); G.add(home);
   const bulbs = [];
   { const k = new Kit(), g = new Kit(), W = '#fffdf6', gl = '#ffcf7a';
-    k.box(17, .6, 22, '#eadfc9', 0, .1, 0).box(12, 3.6, 11, W, 1, 2.1, -1).box(13, .5, 12, '#d9d2c6', 1, 4.1, -1).box(9, 3.2, 8, W, 2.2, 5.9, -1.5).box(10.4, .45, 9.4, '#c97b5a', 2.0, 7.7, -1.5);
+    if (own) { k.box(17, .6, 22, '#eadfc9', 0, .1, 0).box(12, 3.6, 11, W, 1, 2.1, -1).box(13, .5, 12, '#d9d2c6', 1, 4.1, -1).box(9, 3.2, 8, W, 2.2, 5.9, -1.5).box(10.4, .45, 9.4, '#c97b5a', 2.0, 7.7, -1.5);
     g.box(.2, 2.4, 9, gl, -5.05, 2.1, -1).box(.2, 2, 6.4, gl, -2.35, 6, -1.5).box(8, 2, .2, gl, 2, 5.9, 2.55).box(10, 2.2, .2, gl, 1, 2.1, 4.55);
     for (const z of [-4, -1, 2]) k.box(.35, 2.6, .25, W, -5.1, 2.1, z); k.box(.35, 2.2, .25, W, -2.4, 6, -1.5);
     k.box(4.4, .3, 7, '#f7efe0', -6.4, .5, 5.2); g.box(3.4, .12, 6, '#4fd2e6', -6.4, .66, 5.2);
     const edge = (a, b, n) => { for (let i = 0; i < n; i++) bulbs.push([lerp(a[0], b[0], i / n), lerp(a[1], b[1], i / n) - .25 * Math.sin(i / n * Math.PI * 4) ** 2, lerp(a[2], b[2], i / n)]); };
     edge([-5.6, 4.4, -7], [-5.6, 4.4, 5], 12); edge([-5.6, 4.4, 5], [7.6, 4.4, 5], 13); edge([7.6, 4.4, 5], [7.6, 4.4, -7], 12); edge([-3.3, 8, -6.2], [-3.3, 8, 3.2], 9); edge([-3.3, 8, 3.2], [7.3, 8, 3.2], 10); edge([7.3, 8, 3.2], [7.3, 8, -6.2], 9);
-    // the big tree on the lawn
+    } else { const r2 = rng(6), cs = ['#e8403a', '#ffd24d', '#2f9ed8', '#ff8a5c', '#3fae7a']; for (let i = 0; i < 17; i++) { const x = -14 + r2() * 24, z = -72 + i * 5.2 - (i > 9 ? -26 : 0), c = cs[i % 5]; if (Math.hypot(x + 4, z - 24) < 17 || Math.hypot(x - 5.5, z - 8.6) < 9) continue; for (let j = 0; j < 8; j++) { const a = j / 8 * 6.283, b = (j + 1) / 8 * 6.283; k.tri([x, 3.9, z], [x + Math.cos(b) * 2.7, 2.9, z + Math.sin(b) * 2.7], [x + Math.cos(a) * 2.7, 2.9, z + Math.sin(a) * 2.7], j % 2 ? '#fffaf0' : c); } k.cyl(.08, .08, 5, 5, '#fff', x, 1.4, z).box(1.5, .14, 3, cs[(i + 2) % 5], x + 2.6, .15, z + .6, [0, .3, 0]); } }
+    // the big tree
     const tx = 5.5, tz = 8.6; k.cyl(.5, .6, 2, 6, '#7a5236', tx, 1, tz); [[4.6, 5, 3.6], [3.7, 4.6, 6.6], [2.7, 4.2, 9.4], [1.7, 3.6, 12]].forEach(([a, h, y], i) => k.cyl(0, a, h, 8, i % 2 ? '#2f7d4f' : '#276d47', tx, y, tz, [0, i, 0]));
     for (let i = 0; i < 46; i++) { const f = i / 46, a = i * 1.1; const R = lerp(4.5, .7, f); bulbs.push([tx + Math.cos(a) * R, lerp(1.9, 12.6, f), tz + Math.sin(a) * R]); }
     g.add(star3(1.5, .6, .5), '#ffe27a', { p: [tx, 14.6, tz] }); home.add(k.mesh(), g.mesh(glow)); }
   const bm = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(.33, 0), new THREE.MeshBasicMaterial(), bulbs.length); bulbs.forEach((b, i) => { M.makeTranslation(...b); bm.setMatrixAt(i, M); }); bm.frustumCulled = false; home.add(bm);
-  const pin = new THREE.Group(); { const k = new Kit(); k.loft([{ y: 0, rx: .05, rz: .05 }, { y: 6, rx: 3.6, rz: 3.6 }, { y: 9, rx: 5, rz: 5 }, { y: 12, rx: 4.6, rz: 4.6 }, { y: 14.2, rx: 2.4, rz: 2.4 }], 8, '#e8403a'); const h = new Kit(); for (const s of [1, -1]) { h.cyl(3, 3, .5, 12, '#fff', 0, 9.6, 4.7 * s, [Math.PI / 2, 0, 0]); h.box(2.2, 1.7, .4, '#e8403a', 0, 9, 5 * s); h.cyl(0, 2, 1.5, 4, '#e8403a', 0, 10.5, 5 * s, [0, Math.PI / 4, 0]); } pin.add(k.mesh(), h.mesh()); } pin.position.y = 22; home.add(pin);
+  const pin = new THREE.Group(); { const k = new Kit(); k.loft([{ y: 0, rx: .05, rz: .05 }, { y: 6, rx: 3.6, rz: 3.6 }, { y: 9, rx: 5, rz: 5 }, { y: 12, rx: 4.6, rz: 4.6 }, { y: 14.2, rx: 2.4, rz: 2.4 }], 8, '#e8403a'); const h = new Kit(); for (const s of [1, -1]) { h.cyl(3, 3, .5, 12, '#fff', 0, 9.6, 4.7 * s, [Math.PI / 2, 0, 0]); h.box(2.2, 1.7, .4, '#e8403a', 0, 9, 5 * s); h.cyl(0, 2, 1.5, 4, '#e8403a', 0, 10.5, 5 * s, [0, Math.PI / 4, 0]); } pin.add(k.mesh(), h.mesh()); } pin.position.y = 22; if (own) home.add(pin);
   const BC = ['#ff5a4d', '#ffd24d', '#5be07a', '#58b8ff', '#ff8ad0'].map(c => new THREE.Color(c));
   return { group: G, U, home, pin, update(t) { U.uT.value = t; pin.position.y = 21 + Math.sin(t * 2.4) * 1.6; pin.rotation.set(-.62, -.48 + Math.sin(t * 1.3) * .3, 0, 'YXZ'); for (let i = 0; i < bulbs.length; i++) { col.copy(BC[i % 5]).multiplyScalar(.55 + .6 * (Math.sin(t * 5 + i * 2.1) > -.2)); bm.setColorAt(i, col); } bm.instanceColor.needsUpdate = true; } };
 }

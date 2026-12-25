@@ -15,10 +15,10 @@ async function boot() {
   const renderer = new THREE.WebGLRenderer({ canvas: $('#c'), antialias: true, powerPreference: 'high-performance' });
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; renderer.autoClear = false;
   let dpr = Math.min(devicePixelRatio || 1, 2);
-  const data = await loadWorld(base), M = data.meta;
+  const data = await loadWorld(base, cfg.style === 'mates' ? 'mates' : 'world'), M = data.meta;
   const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(50, 1, .1, 40000), sky = buildSky(), skyS = new THREE.Scene(); skyS.add(sky); scene.fog = new THREE.Fog('#fff', 1, 2);
   const world = buildWorld(data), gym = makeGym(), plane = makePlane(), santa = makeSanta(), card = makeCard(cfg, renderer), audio = makeAudio();
-  const HOME = V(...M.home), GYM = V(...M.gym); gym.group.position.copy(GYM).add(V(0, .35, 0)); plane.group.scale.setScalar(1.7); santa.group.scale.setScalar(2.2); scene.add(world.group, gym.group, plane.group, santa.group);
+  const HOME = V(...(M.focus || M.home)), GYM = V(...M.gym); gym.group.position.copy(GYM).add(V(0, .35, 0)); plane.group.scale.setScalar(1.7); santa.group.scale.setScalar(2.2); scene.add(world.group, gym.group, plane.group, santa.group);
   const hemi = new THREE.HemisphereLight(), sun = new THREE.DirectionalLight(); sun.position.set(...M.sun).multiplyScalar(100); scene.add(hemi, sun);
   const spot = new THREE.SpotLight('#fff1dc', 0, 30, .62, .55, 0); spot.position.copy(GYM).add(V(-2.6, 7.6, 6.2)); spot.target.position.copy(GYM).add(V(0, .7, 0)); spot.castShadow = true; spot.shadow.mapSize.set(1024, 1024); spot.shadow.camera.near = 2; spot.shadow.camera.far = 20; spot.shadow.bias = -.0008; spot.shadow.normalBias = .02; scene.add(spot, spot.target);
   const shadow = new THREE.Mesh(new THREE.CircleGeometry(1, 20).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#1d3a2a', transparent: true, opacity: .0, depthWrite: false })); 
@@ -34,7 +34,7 @@ async function boot() {
     const f = scene.fog; f.color.copy(sky.U.low.value).lerp(sky.U.mid.value, .35); f.near = 1500; f.far = 14000; world.U.fogC.value.copy(f.color); world.U.fogN.value = 2500; world.U.fogF.value = 15000; world.U.night.value = Math.max(dusk * .45, night);
   }
   const planeP = (t, o) => { const u = t - 13.2; return o.set(HOME.x - 18 + Math.sin(u * .5) * 3, HOME.y + 62 + ss(13.5, 17, t) * 45 + Math.sin(u * 1.1) * 1.5 + ss(20.5, 26, t) * 40, HOME.z - u * 38); };
-  const santaP = (t, o) => { const u = t - 26; return o.set(-26 + u * 2, 292 + Math.sin(u * .9) * 3 + u * 3, -575 - u * 27); };
+  const santaP = (t, o) => { const u = t - 26; return o.set(HOME.x - 26 + u * 2, 292 + Math.sin(u * .9) * 3 + u * 3, HOME.z - 575 - u * 27); };
   const p = V(), sP = V(), a = V(), b = V(), c1 = V(), c2 = V(), tg = V(), t2 = V(), off = V();
   const path = (keys, t, o) => { let i = 0; while (i < keys.length - 2 && t > keys[i + 1][0]) i++; const [t0, ...A] = keys[i], [t1, ...B] = keys[i + 1], P = keys[i - 1] || keys[i], N = keys[i + 2] || keys[i + 1], k = clamp((t - t0) / (t1 - t0)), k2 = k * k, k3 = k2 * k; return o.set(...[0, 1, 2].map(j => { const m0 = (B[j] - P[j + 1]) / (t1 - P[0] || 1) * (t1 - t0), m1 = (N[j + 1] - A[j]) / (N[0] - t0 || 1) * (t1 - t0); return (2 * k3 - 3 * k2 + 1) * A[j] + (k3 - 2 * k2 + k) * m0 + (-2 * k3 + 3 * k2) * B[j] + (k3 - k2) * m1; })); };
   function camera(t, asp) {

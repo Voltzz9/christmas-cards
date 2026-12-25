@@ -15,6 +15,21 @@
     "from": "your pilot & powerlifter",
     "preview": "I made you something. Tap to open it."
   },
+  "styles": {
+    "mates": {
+      "forLabel": "Festive delivery for",
+      "captions": [
+        "This year I picked up heavy things and put them down again…",
+        "…buzzed the beach…",
+        "…threw you a wave from up here…",
+        "…and got Santa to do the delivery."
+      ],
+      "message": "Another year done, and you’re still a legend. Have a cracking Christmas, eat like it’s bulking season, and let’s make a plan soon.",
+      "signoff": "Cheers,",
+      "from": "your flying powerlifter",
+      "preview": "Special delivery. Tap to open it."
+    }
+  },
   "people": [
     {
       "slug": "oupa",
@@ -55,6 +70,21 @@
     {
       "slug": "grandpa",
       "name": "Grandpa"
+    },
+    {
+      "slug": "gareth",
+      "name": "Gareth",
+      "style": "mates"
+    },
+    {
+      "slug": "andrew",
+      "name": "Andrew",
+      "style": "mates"
+    },
+    {
+      "slug": "genn",
+      "name": "Genn",
+      "style": "mates"
     }
   ]
 }
